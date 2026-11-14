@@ -2,10 +2,8 @@ package io.github.greyp9.arwo.app.cron.view;
 
 import io.github.greyp9.arwo.app.core.state.AppUserState;
 import io.github.greyp9.arwo.app.core.view.fixup.AppHtmlView;
-import io.github.greyp9.arwo.core.app.App;
 import io.github.greyp9.arwo.core.app.AppRequest;
 import io.github.greyp9.arwo.core.app.AppTitle;
-import io.github.greyp9.arwo.core.glyph.UTF16;
 import io.github.greyp9.arwo.core.html.Html;
 import io.github.greyp9.arwo.core.http.HttpResponse;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
@@ -13,14 +11,12 @@ import io.github.greyp9.arwo.core.io.StreamU;
 import io.github.greyp9.arwo.core.menu2.core.MenuSession;
 import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
-import io.github.greyp9.arwo.core.resource.PathU;
 import io.github.greyp9.arwo.core.xml.DocumentU;
 import io.github.greyp9.arwo.core.xpath.XPather;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import java.io.IOException;
-import java.util.Collections;
 
 public class CronView {
     private final AppRequest request;
@@ -53,11 +49,9 @@ public class CronView {
     }
 
     private void addMenus(final Element header) {
-        final MenuItem menu = new MenuItem(UTF16.MENU, App.Target.USER_STATE, App.Action.MENU2, MENU_KEY, null,
-                new MenuSession().toMenuItem(PathU.toPath(MENU_KEY, App.Target.SESSION)))
-                .applyFrom(userState.getMenuSystemState());
+        final MenuItem menu = new MenuSession().toMenu(MENU_KEY).applyFrom(userState.getMenuSystemState());
         new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", Collections.singletonList(menu));
+                .addTo(header, true, "m", menu);
     }
 
     private static final String MENU_KEY = "/menu2/cron";

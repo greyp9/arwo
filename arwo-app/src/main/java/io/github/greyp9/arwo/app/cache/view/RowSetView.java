@@ -3,9 +3,7 @@ package io.github.greyp9.arwo.app.cache.view;
 import io.github.greyp9.arwo.app.core.state.AppUserState;
 import io.github.greyp9.arwo.app.core.view.fixup.AppHtmlView;
 import io.github.greyp9.arwo.app.core.view.table.UserStateTable;
-import io.github.greyp9.arwo.core.app.App;
 import io.github.greyp9.arwo.core.app.AppTitle;
-import io.github.greyp9.arwo.core.glyph.UTF16;
 import io.github.greyp9.arwo.core.html.Html;
 import io.github.greyp9.arwo.core.http.HttpResponse;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
@@ -13,7 +11,6 @@ import io.github.greyp9.arwo.core.io.StreamU;
 import io.github.greyp9.arwo.core.menu2.core.MenuSession;
 import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
-import io.github.greyp9.arwo.core.resource.PathU;
 import io.github.greyp9.arwo.core.table.row.RowSet;
 import io.github.greyp9.arwo.core.text.TextU;
 import io.github.greyp9.arwo.core.xml.DocumentU;
@@ -22,7 +19,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import java.io.IOException;
-import java.util.Collections;
 
 public final class RowSetView {
     private final ServletHttpRequest httpRequest;
@@ -57,11 +53,9 @@ public final class RowSetView {
     }
 
     private void addMenus(final Element header) {
-        final MenuItem menu = new MenuItem(UTF16.MENU, App.Target.USER_STATE, App.Action.MENU2, MENU_KEY, null,
-                new MenuSession().toMenuItem(PathU.toPath(MENU_KEY, App.Target.SESSION)))
-                .applyFrom(userState.getMenuSystemState());
+        final MenuItem menu = new MenuSession().toMenu(MENU_KEY).applyFrom(userState.getMenuSystemState());
         new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", Collections.singletonList(menu));
+                .addTo(header, true, "m", menu);
     }
 
     private static final String MENU_KEY = "/menu2/rowset";

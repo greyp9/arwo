@@ -91,8 +91,8 @@ public abstract class KubeView {
 
     protected final void addMenu(final Element header) {
         final MenuItem menu = new MenuKube().toMenuItem().applyFrom(userState.getMenuSystemState());
-        final MenuHtml menuHtml = new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME);
-        menuHtml.addTo(header, true, "m", Collections.singletonList(menu));
+        new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
+                .addTo(header, true, "m", menu);
     }
 
     private static final String STYLE_HOME = "background-color: brown; color: white;";

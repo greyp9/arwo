@@ -17,7 +17,6 @@ import io.github.greyp9.arwo.core.xml.ElementU;
 import org.w3c.dom.Element;
 
 import java.io.IOException;
-import java.util.Collections;
 
 public class AppHexView {
     private final ServletHttpRequest httpRequest;
@@ -44,8 +43,8 @@ public class AppHexView {
         menuView.addContentTo(html, AppMenuFactory.Const.HEX, null, false, false, Html.VALUE_6, position);
 */
         final MenuItem menu = new MenuHex().toMenuItem();
-        final MenuHtml menuHtml = new MenuHtml(httpRequest, null, userState.getSubmitID(), STYLE_HOME);
-        menuHtml.addTo(html, false, "m", Collections.singletonList(menu));
+        new MenuHtml(httpRequest, null, userState.getSubmitID(), STYLE_HOME)
+                .addTo(html, false, "m", menu);
         // content
         final int lineWidth = NumberU.toInt(
                 page.getProperties().getProperty(App.Action.HEX_VIEW_PARAM), NumberU.Const.RADIX_HEX);

@@ -39,6 +39,14 @@ public final class MenuHtml {
     public Element addTo(final Element html,
                          final boolean home,
                          final String accessKey,
+                         final MenuItem menuItem) {
+        addTo(html, home, accessKey, menuItem, true);
+        return html;
+    }
+
+    public Element addTo(final Element html,
+                         final boolean home,
+                         final String accessKey,
                          final List<MenuItem> menuItems) {
         final MenuItem menuItem1 = menuItems.stream().findFirst().orElse(null);
         final List<MenuItem> menuItemsNN = menuItems.stream().filter(Objects::nonNull).collect(Collectors.toList());

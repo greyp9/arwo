@@ -22,7 +22,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.function.Predicate;
 
 public class SHHistoryView {
@@ -60,7 +59,7 @@ public class SHHistoryView {
         final MenuItem menuFavorites = new MenuFavSH(httpRequest.getBaseURI(), userState).toMenuItem()
                 .applyFrom(userState.getMenuSystemState());
         new MenuHtml(httpRequest, null, userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "v", Collections.singletonList(menuFavorites));
+                .addTo(header, true, "v", menuFavorites);
 
         final String command = userState.getProperties().getProperty(App.Settings.COMMAND, "");
         new TextAreaLSH(httpRequest, userState).addTextArea(content, command);

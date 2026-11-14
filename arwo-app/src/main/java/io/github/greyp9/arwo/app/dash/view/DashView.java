@@ -35,7 +35,6 @@ import javax.naming.Context;
 import java.io.IOException;
 import java.net.URLClassLoader;
 import java.util.Collection;
-import java.util.Collections;
 
 @SuppressWarnings("PMD.ExcessiveImports")
 public class DashView {
@@ -70,14 +69,19 @@ public class DashView {
     }
 
     private void addMenus(final Element header) {
-        final MenuItem menu = new MenuItem(UTF16.MENU, App.Target.USER_STATE, App.Action.MENU2, MENU_KEY, null,
-                new MenuSession().toMenuItem(PathU.toPath(MENU_KEY, App.Target.SESSION)))
+        final MenuItem menu1 = new MenuSession().toMenu(MENU1_KEY).applyFrom(userState.getMenuSystemState());
+        // spike
+        final MenuItem menu2 = new MenuItem(UTF16.MENU, App.Target.USER_STATE, App.Action.MENU2, MENU2_KEY, null,
+                new MenuItem("sub", null, App.Action.HREF_ABS, PathU.toDir(httpRequest.getBaseURI(), "sub")),
+                new MenuItem(App.Action.CLEAR, App.Target.USER_STATE, App.Action.CLEAR))
                 .applyFrom(userState.getMenuSystemState());
-        new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", Collections.singletonList(menu));
+        final MenuHtml menuHtml = new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME);
+        menuHtml.addTo(header, true, "m", menu1);
+        menuHtml.addTo(header, false, "m", menu2);
     }
 
-    private static final String MENU_KEY = "/menu2/dash";
+    private static final String MENU1_KEY = "/menu2/dash/1";
+    private static final String MENU2_KEY = "/menu2/dash/2";
     private static final String STYLE_HOME = "background-color: brown; color: white;";
 
     private void addContentTo(final Element html) throws IOException {

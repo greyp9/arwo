@@ -18,7 +18,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.Optional;
 
 @SuppressWarnings({ "PMD.AbstractNaming", "PMD.ExcessiveImports" })
@@ -52,8 +51,8 @@ public abstract class SHView {
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
 
         final MenuItem menu = new MenuSession().toMenu(MENU_KEY).applyFrom(userState.getMenuSystemState());
-        final MenuHtml menuHtml = new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME);
-        menuHtml.addTo(header, true, "m", Collections.singletonList(menu));
+        new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
+                .addTo(header, true, "m", menu);
 
         final HttpResponse httpResponse = addContentTo(content);
         return Optional.ofNullable(httpResponse).orElse(

@@ -15,7 +15,6 @@ import io.github.greyp9.arwo.core.config.Preferences;
 import io.github.greyp9.arwo.core.connect.ConnectionCache;
 import io.github.greyp9.arwo.core.file.meta.FileMetaData;
 import io.github.greyp9.arwo.core.file.meta.MetaFile;
-import io.github.greyp9.arwo.core.glyph.UTF16;
 import io.github.greyp9.arwo.core.html.Html;
 import io.github.greyp9.arwo.core.http.Http;
 import io.github.greyp9.arwo.core.http.HttpResponse;
@@ -49,7 +48,6 @@ import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.Collections;
 import java.util.UUID;
 
 public class S3HandlerGet {
@@ -198,11 +196,9 @@ public class S3HandlerGet {
     }
 
     private void addMenus(final Element header) {
-        final MenuItem menu = new MenuItem(UTF16.MENU, App.Target.USER_STATE, App.Action.MENU2, MENU_KEY, null,
-                new MenuSession().toMenuItem(PathU.toPath(MENU_KEY, App.Target.SESSION)))
-                .applyFrom(userState.getMenuSystemState());
+        final MenuItem menu = new MenuSession().toMenu(MENU_KEY).applyFrom(userState.getMenuSystemState());
         new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", Collections.singletonList(menu));
+                .addTo(header, true, "m", menu);
     }
 
     private HttpResponse toHttpResponse(final Document html, final AppTitle appTitle) throws IOException {

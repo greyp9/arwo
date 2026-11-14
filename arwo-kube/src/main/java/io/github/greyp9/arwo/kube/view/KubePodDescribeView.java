@@ -22,7 +22,6 @@ import io.kubernetes.client.openapi.models.V1Pod;
 import org.w3c.dom.Element;
 
 import java.io.IOException;
-import java.util.Collections;
 
 public final class KubePodDescribeView extends KubeView {
     private final String namespace;
@@ -52,19 +51,19 @@ public final class KubePodDescribeView extends KubeView {
     }
 
     private void addMenuContext(final Element html) throws IOException {
-        final ResourceCache cache = getUserState().getCacheBlob();
+        final ServletHttpRequest httpRequest = getHttpRequest();
+        final AppUserState userState = getUserState();
+        final ResourceCache cache = userState.getCacheBlob();
         final String cacheKey = String.join(Http.Token.SLASH, namespace, podName);
         final String base = String.format("%s/%s/pods/%s/%s/describe/",
-                getHttpRequest().getBaseURI(), getResource().getName(), namespace, podName);
+                httpRequest.getBaseURI(), getResource().getName(), namespace, podName);
         final Object cachedValue = cache.getObject(cacheKey, this::getJsonElement);
         final JsonElement jsonElement = Value.asOptional(cachedValue, JsonElement.class).orElse(null);
         if (jsonElement != null) {
             final KubeDocMenuFactory kubeDocMenuFactory = new KubeDocMenuFactory(base, jsonElement);
-            final MenuItem menuItem = kubeDocMenuFactory.create()
-                    .applyFrom(getUserState().getMenuSystemState());
-            final MenuHtml menuHtml = new MenuHtml(getHttpRequest(),
-                    getUserState().getBundle(), getUserState().getSubmitID(), AppHtmlView.STYLE_HOME);
-            menuHtml.addTo(html, false, "v", Collections.singletonList(menuItem));
+            final MenuItem menuItem = kubeDocMenuFactory.create().applyFrom(userState.getMenuSystemState());
+            new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), AppHtmlView.STYLE_HOME)
+                    .addTo(html, false, "v", menuItem);
 /*
             final MenuSystem menuSystemD = new MenuSystem(
                     getUserState().getSubmitID(), new KubeDocMenuFactory(base, jsonElement));

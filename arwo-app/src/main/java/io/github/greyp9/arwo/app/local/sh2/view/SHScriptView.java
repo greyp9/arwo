@@ -37,7 +37,6 @@ import javax.xml.namespace.QName;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Date;
 import java.util.Locale;
 
@@ -63,7 +62,7 @@ public class SHScriptView {
         final MenuItem menuFavorites = new MenuFavSH(httpRequest.getBaseURI(), userState).toMenuItem()
                 .applyFrom(userState.getMenuSystemState());
         new MenuHtml(httpRequest, null, userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "v", Collections.singletonList(menuFavorites));
+                .addTo(header, true, "v", menuFavorites);
 
         final String command = userState.getProperties().getProperty(App.Settings.COMMAND, "");
         new TextAreaLSH(httpRequest, userState).addTextArea(content, command);

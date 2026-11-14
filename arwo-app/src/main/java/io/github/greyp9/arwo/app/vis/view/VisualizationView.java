@@ -66,7 +66,7 @@ public abstract class VisualizationView {
 
         final MenuItem menu = new MenuVis().toMenuItem().applyFrom(userState.getMenuSystemState());
         final MenuHtml menuHtml = new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME);
-        menuHtml.addTo(header, true, "m", Collections.singletonList(menu));
+        menuHtml.addTo(header, true, "m", menu);
 
         final MenuItem menuNav = getMenuNav();
         if (menuNav != null) {

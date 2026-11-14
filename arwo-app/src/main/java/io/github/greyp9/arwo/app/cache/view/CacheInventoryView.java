@@ -31,7 +31,6 @@ import org.w3c.dom.Element;
 
 import java.io.IOException;
 import java.sql.Types;
-import java.util.Collections;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.Map;
@@ -72,11 +71,9 @@ public final class CacheInventoryView {
     }
 
     private void addMenus(final Element header) {
-        final MenuItem menu = new MenuItem(UTF16.MENU, App.Target.USER_STATE, App.Action.MENU2, MENU_KEY, null,
-                new MenuSession().toMenuItem(PathU.toPath(MENU_KEY, App.Target.SESSION)))
-                .applyFrom(userState.getMenuSystemState());
+        final MenuItem menu = new MenuSession().toMenu(MENU_KEY).applyFrom(userState.getMenuSystemState());
         new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", Collections.singletonList(menu));
+                .addTo(header, true, "m", menu);
     }
 
     private static final String MENU_KEY = "/menu2/cache";

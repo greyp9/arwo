@@ -9,7 +9,6 @@ import io.github.greyp9.arwo.core.xed.model.Xed;
 import org.w3c.dom.Element;
 
 import java.io.IOException;
-import java.util.Collections;
 
 public class FilterMenu {
     private final ServletHttpRequest httpRequest;
@@ -38,7 +37,7 @@ public class FilterMenu {
         final FilterMenuFactory menuFactory = new FilterMenuFactory(xed, xpath, typeInstanceName, filterType);
         final MenuItem menu = menuFactory.create(httpRequest.getServletPath(), type, null)
                 .applyFrom(userState.getMenuSystemState());
-        final MenuHtml menuHtml = new MenuHtml(httpRequest, null, userState.getSubmitID(), null);
-        menuHtml.addTo(header, false, null, Collections.singletonList(menu));
+        new MenuHtml(httpRequest, null, userState.getSubmitID(), null)
+                .addTo(header, false, null, menu);
     }
 }
