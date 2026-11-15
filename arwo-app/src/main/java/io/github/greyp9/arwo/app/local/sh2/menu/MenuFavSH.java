@@ -4,8 +4,6 @@ import io.github.greyp9.arwo.app.core.state.AppUserState;
 import io.github.greyp9.arwo.core.app.App;
 import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.resource.PathU;
-import io.github.greyp9.arwo.core.value.NameTypeValue;
-import io.github.greyp9.arwo.core.value.Value;
 import io.github.greyp9.arwo.core.xed.cursor.XedCursor;
 import io.github.greyp9.arwo.core.xed.model.Xed;
 import io.github.greyp9.arwo.core.xed.nav.XedNav;
@@ -16,20 +14,23 @@ import org.w3c.dom.Element;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
 
 public final class MenuFavSH {
     private final String baseURI;
+    private final String context;
     private final AppUserState userState;
 
-    public MenuFavSH(final String baseURI, final AppUserState userState) {
+    public MenuFavSH(final String baseURI, final String context, final AppUserState userState) {
         this.baseURI = baseURI;
+        this.context = context;
         this.userState = userState;
     }
 
     public MenuItem toMenuItem() throws IOException {
-        // enumerate commands
+        // enumerate commands from store
         final Xed xed = userState.getDocumentState().getSession(App.Servlet.FAVORITES).getXed();
         final Xed xedUI = userState.getXedFactory().getXedUI(xed, userState.getLocus().getLocale());
         final XedNav nav = new XedNav(xedUI);
@@ -38,60 +39,29 @@ public final class MenuFavSH {
         final TypeInstance typeInstance = cursorFavorite.getTypeInstance();
         final XedCursor parentConcrete = cursorFavorite.getParentConcrete();
         final Collection<Element> children = parentConcrete.getChildren(typeInstance);
-
-/*
-        // because of the two tiers, converting to use of href is non-trivial; save this for menu refactor
+        // convert to menu model
         final Map<String, List<String>> contextToCommands = new LinkedHashMap<>();
         for (Element child : children) {
             if (Boolean.parseBoolean(ElementU.getAttribute(child, App.Settings.ENABLED))) {
-                final String context = ElementU.getAttribute(child, App.Settings.CONTEXT);
-                final String name = ElementU.getAttribute(child, App.Settings.NAME);
-                contextToCommands.computeIfAbsent(context, c -> new ArrayList<>()).add(name);
+                final String k = ElementU.getAttribute(child, App.Settings.CONTEXT);
+                final String v = ElementU.getAttribute(child, App.Settings.NAME);
+                contextToCommands.computeIfAbsent(k, key -> new ArrayList<>()).add(v);
             }
         }
+        // generate menu (L1 open based on context)
         final List<MenuItem> menuItemsL1 = new ArrayList<>();
         for (Map.Entry<String, List<String>> entry : contextToCommands.entrySet()) {
-            final String context = entry.getKey();
-            final String subjectL1 = PathU.toPath(MENU_STATE_BASE, context);
+            final String contextL1 = entry.getKey();
             final List<MenuItem> menuItemsL2 = new ArrayList<>();
             for (String command : entry.getValue()) {
-                final String subjectL2 = PathU.toPath(MENU_STATE_BASE, context, command);
-                final String href = String.format("%s/%s/%s", baseURI, context, command);
-                menuItemsL2.add(new MenuItem(command, subjectL2, App.Action.HREF_ABS, href, null));
+                menuItemsL2.add(new MenuItem(command, App.Target.SESSION, App.Action.SELECT_FAV, contextL1, command));
             }
-            final String href = String.format("%s/%s", baseURI, context);
-            menuItemsL1.add(new MenuItem(context, subjectL1, App.Action.HREF_ABS, href, null, menuItemsL2));
+            final String href = PathU.toDir(baseURI, contextL1);
+            final MenuItem menuL1 = new MenuItem(contextL1, null, App.Action.HREF_ABS, href, null, menuItemsL2);
+            menuL1.setOpen(contextL1.equals(context));
+            menuItemsL1.add(menuL1);
         }
         return new MenuItem("Favorites", App.Target.USER_STATE, App.Action.MENU2, MENU_STATE_BASE, null, menuItemsL1);
-*/
-
-        final Collection<NameTypeValue> favorites = new ArrayList<>();
-        for (final Element child : children) {
-            if (Boolean.parseBoolean(ElementU.getAttribute(child, App.Settings.ENABLED))) {
-                final String context = ElementU.getAttribute(child, App.Settings.CONTEXT);
-                final String name = ElementU.getAttribute(child, App.Settings.NAME);
-                if (!Value.isEmpty(context)) {
-                    favorites.add(new NameTypeValue(name, context, null));
-                }
-            }
-        }
-
-        // group commands by context
-        final List<MenuItem> menuItemsC = new ArrayList<>();
-        final List<String> contexts = favorites.stream()
-                .map(NameTypeValue::getType).distinct().collect(Collectors.toList());
-        for (String context : contexts) {
-            final List<String> names = favorites.stream()
-                    .filter(ntv -> ntv.getType().equals(context))
-                    .map((NameTypeValue::getName)).collect(Collectors.toList());
-            final List<MenuItem> menuItemsN = new ArrayList<>();
-            for (String name : names) {
-                menuItemsN.add(new MenuItem(name, App.Target.SESSION, App.Action.SELECT_FAV, context, name));
-            }
-            menuItemsC.add(new MenuItem(context, App.Target.USER_STATE, App.Action.MENU2,
-                    PathU.toPath(MENU_STATE_BASE, context), PathU.toDir(baseURI, context), menuItemsN));
-        }
-        return new MenuItem("Favorites", App.Target.USER_STATE, App.Action.MENU2, MENU_STATE_BASE, null, menuItemsC);
     }
 
     private static final String MENU_STATE_BASE = "/menu2/sh/favorites";

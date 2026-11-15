@@ -56,7 +56,7 @@ public class SHHistoryView {
         }
 */
 
-        final MenuItem menuFavorites = new MenuFavSH(httpRequest.getBaseURI(), userState).toMenuItem()
+        final MenuItem menuFavorites = new MenuFavSH(httpRequest.getBaseURI(), context, userState).toMenuItem()
                 .applyFrom(userState.getMenuSystemState());
         new MenuHtml(httpRequest, null, userState.getSubmitID(), STYLE_HOME)
                 .addTo(header, true, "v", menuFavorites);

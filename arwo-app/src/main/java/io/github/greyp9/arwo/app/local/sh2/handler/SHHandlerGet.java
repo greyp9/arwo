@@ -44,7 +44,7 @@ public class SHHandlerGet {
         } else if (isNoTrailingSlash) {
             httpResponse = HttpResponseU.to302(PathU.toDir(httpRequest.getURI()));
         } else if (!Value.isEmpty(scriptID)) {
-            httpResponse = new SHScriptView(httpRequest, userState, scriptID).doGetResponse();
+            httpResponse = new SHScriptView(httpRequest, userState, context, scriptID).doGetResponse();
         } else {
             httpResponse = new SHHistoryView(httpRequest, userState, taskService, context).doGetResponse();
         }

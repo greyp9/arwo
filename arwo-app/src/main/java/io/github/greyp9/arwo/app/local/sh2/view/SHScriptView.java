@@ -43,13 +43,16 @@ import java.util.Locale;
 public class SHScriptView {
     private final ServletHttpRequest httpRequest;
     private final AppUserState userState;
-    //private final String context;
+    private final String context;
     private final String scriptID;
 
-    public SHScriptView(final ServletHttpRequest httpRequest, final AppUserState userState, final String scriptID) {
+    public SHScriptView(final ServletHttpRequest httpRequest,
+                        final AppUserState userState,
+                        final String context,
+                        final String scriptID) {
         this.httpRequest = httpRequest;
         this.userState = userState;
-        //this.context = context;
+        this.context = context;
         this.scriptID = scriptID;
     }
 
@@ -59,7 +62,7 @@ public class SHScriptView {
         final Element content = new XPather(html, null).getElement(Html.XPath.CONTENT);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
 
-        final MenuItem menuFavorites = new MenuFavSH(httpRequest.getBaseURI(), userState).toMenuItem()
+        final MenuItem menuFavorites = new MenuFavSH(httpRequest.getBaseURI(), context, userState).toMenuItem()
                 .applyFrom(userState.getMenuSystemState());
         new MenuHtml(httpRequest, null, userState.getSubmitID(), STYLE_HOME)
                 .addTo(header, true, "v", menuFavorites);
