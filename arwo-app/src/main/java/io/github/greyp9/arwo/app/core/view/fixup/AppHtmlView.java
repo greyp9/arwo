@@ -70,6 +70,26 @@ public class AppHtmlView {
         return this;
     }
 
+    public final AppHtmlView withMenuNoBundle(final Element header,
+                                              final MenuItem menu,
+                                              final boolean home,
+                                              final String hotkey) {
+        new MenuHtml(httpRequest, null, userState.getSubmitID(), STYLE_HOME)
+                .addTo(header, home, hotkey, menu.applyFrom(userState.getMenuSystemState()));
+        return this;
+    }
+
+    public final AppHtmlView withMenuNullable(final Element header,
+                                              final MenuItem menu,
+                                              final boolean home,
+                                              final String hotkey) {
+        if (menu != null) {
+            menu.setOpen(true);
+            withMenu(header, menu, home, hotkey);
+        }
+        return this;
+    }
+
     public final AppHtmlView withMenu(final Element header,
                                       final MenuItem menu,
                                       final boolean home,

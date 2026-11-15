@@ -12,7 +12,6 @@ import io.github.greyp9.arwo.core.http.HttpResponse;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
 import io.github.greyp9.arwo.core.io.StreamU;
 import io.github.greyp9.arwo.core.menu2.core.MenuSession;
-import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
 import io.github.greyp9.arwo.core.resource.PathU;
 import io.github.greyp9.arwo.core.table.row.RowSet;
@@ -54,10 +53,11 @@ public final class MetaFileInventoryView {
                 Cache.TABLE_ID_METAFILES, userState.getSubmitID(), baseURI, files).getRowSet();
         final UserStateTable table = new UserStateTable(httpRequest, userState, null, httpRequest.getDate());
         table.toTableView(rowSet).addContentTo(content);
+
         final String labelContext = TextU.wrapBracket(httpRequest.getServletPath());
         final AppTitle appTitle = AppTitle.Factory.getResourceLabel(httpRequest, userState.getBundle(), labelContext);
-        addMenus(header);
         return new AppHtmlView(httpRequest, userState, appTitle)
+                .withMenu(header, new MenuSession().toMenu(MENU_KEY), true, MenuHtml.HOTKEY_M)
                 .title(header)
                 .alerts(header)
                 .actionLocale(header)
@@ -66,12 +66,5 @@ public final class MetaFileInventoryView {
                 .toHttpResponse(html);
     }
 
-    private void addMenus(final Element header) {
-        final MenuItem menu = new MenuSession().toMenu(MENU_KEY).applyFrom(userState.getMenuSystemState());
-        new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", menu);
-    }
-
     private static final String MENU_KEY = "/menu2/metafile";
-    private static final String STYLE_HOME = "background-color: brown; color: white;";
 }

@@ -19,8 +19,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import java.io.IOException;
-import java.util.Collections;
-import java.util.Optional;
 
 public abstract class VisualizationView {
     private final ServletHttpRequest httpRequest;
@@ -64,29 +62,18 @@ public abstract class VisualizationView {
         final Element content = new XPather(html, null).getElement(Html.XPath.CONTENT);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
 
-        final MenuItem menu = new MenuVis().toMenuItem().applyFrom(userState.getMenuSystemState());
-        final MenuHtml menuHtml = new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME);
-        menuHtml.addTo(header, true, "m", menu);
-
-        final MenuItem menuNav = getMenuNav();
-        if (menuNav != null) {
-            menuNav.setOpen(true);
-            menuHtml.addTo(header, false, "n", Collections.singletonList(menuNav));
-        }
-
         final AppTitle title = AppTitle.Factory.getHostLabel(httpRequest, userState.getBundle(), request.getContext());
         final HttpResponse httpResponse = addContentTo(content);
-        return Optional.ofNullable(httpResponse).orElse(
-                new AppHtmlView(httpRequest, userState, title)
-                        .title(header)
-                        .actionTextExpression(header)
-                        .alerts(header)
-                        .statusBar(footer)
-                        .appHtml(html)
-                        .toHttpResponse(html));
+        return (httpResponse != null) ? httpResponse : new AppHtmlView(httpRequest, userState, title)
+                .withMenu(header, new MenuVis().toMenuItem(), true, MenuHtml.HOTKEY_M)
+                .withMenuNullable(header, getMenuNav(), false, MenuHtml.HOTKEY_N)
+                .title(header)
+                .actionTextExpression(header)
+                .alerts(header)
+                .statusBar(footer)
+                .appHtml(html)
+                .toHttpResponse(html);
     }
-
-    private static final String STYLE_HOME = "background-color: brown; color: white;";
 
     /**
      * Insert content into HTML page appropriate to the context of the subclass.

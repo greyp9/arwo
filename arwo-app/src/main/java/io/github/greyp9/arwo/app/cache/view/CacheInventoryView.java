@@ -15,7 +15,6 @@ import io.github.greyp9.arwo.core.http.HttpResponse;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
 import io.github.greyp9.arwo.core.io.StreamU;
 import io.github.greyp9.arwo.core.menu2.core.MenuSession;
-import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
 import io.github.greyp9.arwo.core.resource.PathU;
 import io.github.greyp9.arwo.core.table.cell.TableViewLink;
@@ -60,8 +59,8 @@ public final class CacheInventoryView {
 
         final String labelContext = TextU.wrapBracket(httpRequest.getBaseURI());
         final AppTitle appTitle = AppTitle.Factory.getResourceLabel(httpRequest, userState.getBundle(), labelContext);
-        addMenus(header);
         return new AppHtmlView(httpRequest, userState, appTitle)
+                .withMenu(header, new MenuSession().toMenu(MENU_KEY), true, MenuHtml.HOTKEY_M)
                 .title(header)
                 .alerts(header)
                 .actionLocale(header)
@@ -70,14 +69,7 @@ public final class CacheInventoryView {
                 .toHttpResponse(html);
     }
 
-    private void addMenus(final Element header) {
-        final MenuItem menu = new MenuSession().toMenu(MENU_KEY).applyFrom(userState.getMenuSystemState());
-        new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", menu);
-    }
-
     private static final String MENU_KEY = "/menu2/cache";
-    private static final String STYLE_HOME = "background-color: brown; color: white;";
 
     private RowSet getRowSetR(final Iterator<Map.Entry<String, RowSet>> iterator) {
         final ColumnMetaData[] columns = new ColumnMetaData[] {

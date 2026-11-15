@@ -16,7 +16,6 @@ import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
 import io.github.greyp9.arwo.core.io.StreamU;
 import io.github.greyp9.arwo.core.io.buffer.ByteBuffer;
 import io.github.greyp9.arwo.core.menu2.core.MenuSession;
-import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
 import io.github.greyp9.arwo.core.resource.PathU;
 import io.github.greyp9.arwo.core.resource.Pather;
@@ -75,12 +74,13 @@ public class TaskHandlerGet implements TaskHandler {
         final Element content = new XPather(html, null).getElement(Html.XPath.CONTENT);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
         // context-specific content
-        final String labelContext = Value.wrap("[", "]", taskService.getName());
-        final AppTitle appTitle = AppTitle.Factory.getResourceLabel(httpRequest, userState.getBundle(), labelContext);
-        addMenus(header);
         final Predicate<Task> taskPredicate = (t -> true);
         new TaskServiceView(httpRequest, userState, taskService, taskPredicate).addContent(content);
+
+        final String labelContext = Value.wrap("[", "]", taskService.getName());
+        final AppTitle appTitle = AppTitle.Factory.getResourceLabel(httpRequest, userState.getBundle(), labelContext);
         return new AppHtmlView(httpRequest, userState, appTitle)
+                .withMenu(header, new MenuSession().toMenu(MENU_KEY), true, MenuHtml.HOTKEY_M)
                 .title(header)
                 .actionRefresh(header)
                 .actionTextExpression(header)
@@ -98,12 +98,12 @@ public class TaskHandlerGet implements TaskHandler {
         final Element content = new XPather(html, null).getElement(Html.XPath.CONTENT);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
         // context-specific content
-        final String labelContext = Value.wrap("[", "]", taskService.getName());
-        final AppTitle appTitle = AppTitle.Factory.getResourceLabel(httpRequest, userState.getBundle(), labelContext);
-        addMenus(header);
         new TaskView(httpRequest, userState, task).addContent(content);
 
+        final String labelContext = Value.wrap("[", "]", taskService.getName());
+        final AppTitle appTitle = AppTitle.Factory.getResourceLabel(httpRequest, userState.getBundle(), labelContext);
         return new AppHtmlView(httpRequest, userState, appTitle)
+                .withMenu(header, new MenuSession().toMenu(MENU_KEY), true, MenuHtml.HOTKEY_M)
                 .title(header)
                 .actionRefresh(header)
                 .actionTextExpression(header)
@@ -113,14 +113,7 @@ public class TaskHandlerGet implements TaskHandler {
                 .toHttpResponse(html);
     }
 
-    private void addMenus(final Element header) {
-        final MenuItem menu = new MenuSession().toMenu(MENU_KEY).applyFrom(userState.getMenuSystemState());
-        new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", menu);
-    }
-
     private static final String MENU_KEY = "/menu2/cron";
-    private static final String STYLE_HOME = "background-color: brown; color: white;";
 
     private HttpResponse doGetStream(final String name, final String date, final String stream) throws IOException {
         final HttpResponse httpResponse;

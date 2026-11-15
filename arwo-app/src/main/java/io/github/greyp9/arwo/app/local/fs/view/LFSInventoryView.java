@@ -49,10 +49,7 @@ public class LFSInventoryView extends LFSView {
     @Override
     protected final HttpResponse addContentTo(final Element html) throws IOException {
         final Document document = html.getOwnerDocument();
-        final Element header = new XPather(document, null).getElement(Html.XPath.HEADER);
         final Element content = new XPather(document, null).getElement(Html.XPath.CONTENT);
-
-        super.addMenusLFS(header);
 
         final Xed xed = userState.getDocumentState().getSession(App.Servlet.SETTINGS).getXed();
         final Xed xedX = userState.getXedFactory().getXedUI(xed, userState.getLocale());

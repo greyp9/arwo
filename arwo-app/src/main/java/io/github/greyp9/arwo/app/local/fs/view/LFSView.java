@@ -16,7 +16,6 @@ import io.github.greyp9.arwo.core.http.Http;
 import io.github.greyp9.arwo.core.http.HttpResponse;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
 import io.github.greyp9.arwo.core.io.StreamU;
-import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
 import io.github.greyp9.arwo.core.util.PropertiesU;
 import io.github.greyp9.arwo.core.value.NameTypeValues;
@@ -28,8 +27,6 @@ import org.w3c.dom.Element;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Collections;
-import java.util.Optional;
 
 @SuppressWarnings({ "PMD.AbstractNaming", "PMD.ExcessiveImports" })
 public abstract class LFSView {
@@ -81,35 +78,27 @@ public abstract class LFSView {
         final Element header = new XPather(html, null).getElement(Html.XPath.HEADER);
         final Element content = new XPather(html, null).getElement(Html.XPath.CONTENT);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
-        final HttpResponse httpResponse = addContentTo(content);
-        return Optional.ofNullable(httpResponse).orElse(
-                new AppHtmlView(httpRequest, userState, title)
-                        .appRefreshView(html)
-                        .uploadFile(html, userState.getMenuSystemState().getProperty(MENU_KEY_FILE_UPLOAD))
-                        .title(header)
-                        .addTextFiltersView(header)
-                        .propertyStrips(header)
-                        .actionProtect(header)
-                        .actionRefresh(header)
-                        .actionTextExpression(header)
-                        .alerts(header)
-                        .statusBar(footer)
-                        .appHtml(html)
-                        .toHttpResponse(html));
-    }
 
-    protected final void addMenusLFS(final Element header) throws IOException {
-        final MenuItem menuFavorites = new MenuFavLFS(request.getBaseURIMode(), userState).toMenuItem()
-                .applyFrom(userState.getMenuSystemState());
-        final MenuItem menu = new MenuLFS().toMenuItem()
-                .applyFrom(userState.getMenuSystemState());
-        final MenuHtml menuHtml = new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME);
-        menuHtml.addTo(header, false, "v", Collections.singletonList(menuFavorites));
-        menuHtml.addTo(header, true, "m", Collections.singletonList(menu));
+        final HttpResponse httpResponse = addContentTo(content);
+        final MenuFavLFS menuFavLFS = new MenuFavLFS(request.getBaseURIMode(), userState);
+        return (httpResponse != null) ? httpResponse : new AppHtmlView(httpRequest, userState, title)
+                .withMenu(header, menuFavLFS.toMenuItem(), false, MenuHtml.HOTKEY_V)
+                .withMenu(header, new MenuLFS().toMenuItem(), true, MenuHtml.HOTKEY_M)
+                .appRefreshView(html)
+                .uploadFile(html, userState.getMenuSystemState().getProperty(MENU_KEY_FILE_UPLOAD))
+                .title(header)
+                .addTextFiltersView(header)
+                .propertyStrips(header)
+                .actionProtect(header)
+                .actionRefresh(header)
+                .actionTextExpression(header)
+                .alerts(header)
+                .statusBar(footer)
+                .appHtml(html)
+                .toHttpResponse(html);
     }
 
     private static final String MENU_KEY_FILE_UPLOAD = "/menu2/lfs/file/upload";
-    private static final String STYLE_HOME = "background-color: brown; color: white;";
 
     protected final void addFileProperties(final Element html, final MetaFile metaFile) throws IOException {
         if (PropertiesU.isBoolean(userState.getProperties(), App.Action.PROPERTIES)) {

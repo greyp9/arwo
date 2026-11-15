@@ -4,7 +4,6 @@ import io.github.greyp9.arwo.app.core.lookup.AppLookup;
 import io.github.greyp9.arwo.app.core.state.AppUserState;
 import io.github.greyp9.arwo.app.core.view.fixup.AppHtmlView;
 import io.github.greyp9.arwo.core.app.App;
-import io.github.greyp9.arwo.core.app.AppRequest;
 import io.github.greyp9.arwo.core.app.AppTitle;
 import io.github.greyp9.arwo.core.bundle.Bundle;
 import io.github.greyp9.arwo.core.envsec.store.SecureStore;
@@ -14,7 +13,6 @@ import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
 import io.github.greyp9.arwo.core.io.StreamU;
 import io.github.greyp9.arwo.core.locus.Locus;
 import io.github.greyp9.arwo.core.menu2.core.MenuSession;
-import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
 import io.github.greyp9.arwo.core.table.core.TableU;
 import io.github.greyp9.arwo.core.table.html.TableView;
@@ -39,12 +37,10 @@ import java.util.Map;
 import java.util.Properties;
 
 public class EnvHandlerGet {
-    private final AppRequest request;
     private final ServletHttpRequest httpRequest;
     private final AppUserState userState;
 
     public EnvHandlerGet(final ServletHttpRequest httpRequest, final AppUserState userState) {
-        this.request = userState.getAppRequest(httpRequest);
         this.httpRequest = httpRequest;
         this.userState = userState;
     }
@@ -55,16 +51,15 @@ public class EnvHandlerGet {
         final Element header = new XPather(html, null).getElement(Html.XPath.HEADER);
         final Element content = new XPather(html, null).getElement(Html.XPath.CONTENT);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
-        // context-specific content
-        final AppRequest requestOp = userState.getAppRequest(httpRequest);
-        final AppTitle title = AppTitle.Factory.getHostLabel(httpRequest, requestOp.getBundle());
-        addMenus(header);
         // content
         addContentReqHdr(content);
         addContentSysProps(content);
         addContentSysEnv(content);
         addContentStore(content);
+
+        final AppTitle title = AppTitle.Factory.getHostLabel(httpRequest, userState.getBundle());
         return new AppHtmlView(httpRequest, userState, title)
+                .withMenu(header, new MenuSession().toMenu(MENU_KEY), true, MenuHtml.HOTKEY_M)
                 .title(header)
                 .alerts(header)
                 .actionLocale(header)
@@ -73,14 +68,7 @@ public class EnvHandlerGet {
                 .toHttpResponse(html);
     }
 
-    private void addMenus(final Element header) {
-        final MenuItem menu = new MenuSession().toMenu(MENU_KEY).applyFrom(userState.getMenuSystemState());
-        new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", menu);
-    }
-
     private static final String MENU_KEY = "/menu2/env";
-    private static final String STYLE_HOME = "background-color: brown; color: white;";
 
     private RowSetMetaData createMetaData(final String tableId) {
         final ColumnMetaData[] columns = new ColumnMetaData[] {
@@ -143,7 +131,7 @@ public class EnvHandlerGet {
     }
 
     private void addContent(final Element html, final RowSet rowSet) throws IOException {
-        final Bundle bundle = request.getBundle();
+        final Bundle bundle = userState.getBundle();
         final Locus locus = userState.getLocus();
         final ViewState viewState = userState.getViewStates().getViewState(rowSet.getMetaData(), bundle, locus);
         final Table table = new Table(rowSet, viewState.getSorts(), viewState.getFilters(), null, null);

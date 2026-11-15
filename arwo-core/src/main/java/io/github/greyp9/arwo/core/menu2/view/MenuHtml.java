@@ -145,4 +145,6 @@ public final class MenuHtml {
     }
 
     public static final String HOTKEY_M = "m";
+    public static final String HOTKEY_N = "n";
+    public static final String HOTKEY_V = "v";
 }

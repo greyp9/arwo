@@ -9,7 +9,6 @@ import io.github.greyp9.arwo.core.http.HttpResponse;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
 import io.github.greyp9.arwo.core.io.StreamU;
 import io.github.greyp9.arwo.core.menu2.core.MenuSession;
-import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
 import io.github.greyp9.arwo.core.table.row.RowSet;
 import io.github.greyp9.arwo.core.text.TextU;
@@ -38,12 +37,14 @@ public final class RowSetView {
         final Element header = new XPather(html, null).getElement(Html.XPath.HEADER);
         final Element content = new XPather(html, null).getElement(Html.XPath.CONTENT);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
+
         final UserStateTable table = new UserStateTable(httpRequest, userState, null, httpRequest.getDate());
         table.toTableView(rowSet).addContentTo(content);
+
         final String labelContext = TextU.wrapBracket(rowSet.getMetaData().getID());
         final AppTitle appTitle = AppTitle.Factory.getResourceLabel(httpRequest, userState.getBundle(), labelContext);
-        addMenus(header);
         return new AppHtmlView(httpRequest, userState, appTitle)
+                .withMenu(header, new MenuSession().toMenu(MENU_KEY), true, MenuHtml.HOTKEY_M)
                 .title(header)
                 .alerts(header)
                 .actionLocale(header)
@@ -52,12 +53,5 @@ public final class RowSetView {
                 .toHttpResponse(html);
     }
 
-    private void addMenus(final Element header) {
-        final MenuItem menu = new MenuSession().toMenu(MENU_KEY).applyFrom(userState.getMenuSystemState());
-        new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", menu);
-    }
-
     private static final String MENU_KEY = "/menu2/rowset";
-    private static final String STYLE_HOME = "background-color: brown; color: white;";
 }

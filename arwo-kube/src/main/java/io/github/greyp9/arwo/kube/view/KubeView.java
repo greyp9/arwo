@@ -8,7 +8,6 @@ import io.github.greyp9.arwo.core.html.Html;
 import io.github.greyp9.arwo.core.http.HttpResponse;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
 import io.github.greyp9.arwo.core.io.StreamU;
-import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
 import io.github.greyp9.arwo.core.text.TextU;
 import io.github.greyp9.arwo.core.util.PropertiesU;
@@ -73,29 +72,20 @@ public abstract class KubeView {
         final Element header = new XPather(html, null).getElement(Html.XPath.HEADER);
         final Element content = new XPather(html, null).getElement(Html.XPath.CONTENT);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
-        addMenu(header);
         if (PropertiesU.isBoolean(userState.getMenuSystemState(), MenuKube.MENU_LOG_OPTIONS)) {
             widget.addPropertyStripTo(content, userState.getSubmitID(), Collections.singletonList(App.Action.UPDATE));
         }
 
         final HttpResponse httpResponse = addContentTo(content);
-        return Optional.ofNullable(httpResponse).orElse(
-                new AppHtmlView(httpRequest, userState, appTitle)
-                        .title(header)
-                        .actionTextExpression(header)
-                        .alerts(header)
-                        .statusBar(footer)
-                        .appHtml(html)
-                        .toHttpResponse(html));
+        return (httpResponse != null) ? httpResponse : new AppHtmlView(httpRequest, userState, appTitle)
+                .withMenu(header, new MenuKube().toMenuItem(), true, MenuHtml.HOTKEY_M)
+                .title(header)
+                .actionTextExpression(header)
+                .alerts(header)
+                .statusBar(footer)
+                .appHtml(html)
+                .toHttpResponse(html);
     }
-
-    protected final void addMenu(final Element header) {
-        final MenuItem menu = new MenuKube().toMenuItem().applyFrom(userState.getMenuSystemState());
-        new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", menu);
-    }
-
-    private static final String STYLE_HOME = "background-color: brown; color: white;";
 
     /**
      * Insert content into HTML page appropriate to the context of the subclass.

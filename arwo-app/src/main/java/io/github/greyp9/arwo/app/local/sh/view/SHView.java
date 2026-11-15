@@ -9,7 +9,6 @@ import io.github.greyp9.arwo.core.http.HttpResponse;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
 import io.github.greyp9.arwo.core.io.StreamU;
 import io.github.greyp9.arwo.core.menu2.core.MenuSession;
-import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
 import io.github.greyp9.arwo.core.value.Value;
 import io.github.greyp9.arwo.core.xml.DocumentU;
@@ -18,9 +17,8 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import java.io.IOException;
-import java.util.Optional;
 
-@SuppressWarnings({ "PMD.AbstractNaming", "PMD.ExcessiveImports" })
+@SuppressWarnings({"PMD.AbstractNaming", "PMD.ExcessiveImports"})
 public abstract class SHView {
     private final SHRequest request;
     private final ServletHttpRequest httpRequest;
@@ -50,22 +48,17 @@ public abstract class SHView {
         final Element content = new XPather(html, null).getElement(Html.XPath.CONTENT);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
 
-        final MenuItem menu = new MenuSession().toMenu(MENU_KEY).applyFrom(userState.getMenuSystemState());
-        new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", menu);
-
         final HttpResponse httpResponse = addContentTo(content);
-        return Optional.ofNullable(httpResponse).orElse(
-                new AppHtmlView(httpRequest, userState, title)
-                        .title(header)
-                        .alerts(header)
-                        .statusBar(footer)
-                        .appHtml(html)
-                        .toHttpResponse(html));
+        return (httpResponse != null) ? httpResponse : new AppHtmlView(httpRequest, userState, title)
+                .withMenu(header, new MenuSession().toMenu(MENU_KEY), true, MenuHtml.HOTKEY_M)
+                .title(header)
+                .alerts(header)
+                .statusBar(footer)
+                .appHtml(html)
+                .toHttpResponse(html);
     }
 
     protected abstract HttpResponse addContentTo(Element html) throws IOException;
 
     private static final String MENU_KEY = "/menu2/sh";
-    private static final String STYLE_HOME = "background-color: brown; color: white;";
 }

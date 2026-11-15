@@ -51,9 +51,9 @@ public class DashView {
         final Element header = new XPather(html, null).getElement(Html.XPath.HEADER);
         final Element content = new XPather(html, null).getElement(Html.XPath.CONTENT);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
-        // context-specific content
-        final AppTitle title = AppTitle.Factory.getHostLabel(httpRequest, userState.getBundle());
+        // content
         addContentTo(content);
+        final AppTitle title = AppTitle.Factory.getHostLabel(httpRequest, userState.getBundle());
         return new AppHtmlView(httpRequest, userState, title)
                 .withMenu(header, new MenuSession().toMenu(MENU1_KEY), true, MenuHtml.HOTKEY_M)
                 .withMenu(header, menu2(), false, MenuHtml.HOTKEY_M)

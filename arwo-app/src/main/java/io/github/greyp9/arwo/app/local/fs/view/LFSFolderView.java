@@ -48,8 +48,6 @@ public class LFSFolderView extends LFSView {
         final Element header = new XPather(document, null).getElement(Html.XPath.HEADER);
         final Element content = new XPather(document, null).getElement(Html.XPath.CONTENT);
 
-        super.addMenusLFS(header);
-
         final LFSRequest request = getRequest();
         final String mode = request.getMode();
         // resource access (read versus write)

@@ -11,7 +11,6 @@ import io.github.greyp9.arwo.core.html.Html;
 import io.github.greyp9.arwo.core.http.HttpResponse;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
 import io.github.greyp9.arwo.core.io.StreamU;
-import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
 import io.github.greyp9.arwo.core.task.core.Task;
 import io.github.greyp9.arwo.core.task.service.TaskService;
@@ -56,11 +55,6 @@ public class SHHistoryView {
         }
 */
 
-        final MenuItem menuFavorites = new MenuFavSH(httpRequest.getBaseURI(), context, userState).toMenuItem()
-                .applyFrom(userState.getMenuSystemState());
-        new MenuHtml(httpRequest, null, userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "v", menuFavorites);
-
         final String command = userState.getProperties().getProperty(App.Settings.COMMAND, "");
         new TextAreaLSH(httpRequest, userState).addTextArea(content, command);
 
@@ -80,14 +74,13 @@ public class SHHistoryView {
 
         final AppTitle title = AppTitle.Factory.getResourceLabel(
                 httpRequest, userState.getBundle(), Value.wrap("[", "]", httpRequest.getContextPath()));
-
+        final MenuFavSH menuFavSH = new MenuFavSH(httpRequest.getBaseURI(), context, userState);
         return new AppHtmlView(httpRequest, userState, title)
+                .withMenuNoBundle(header, menuFavSH.toMenuItem(), true, MenuHtml.HOTKEY_V)
                 .title(header)
                 .alerts(header)
                 .statusBar(footer)
                 .appHtml(html)
                 .toHttpResponse(html);
     }
-
-    private static final String STYLE_HOME = "background-color: brown; color: white;";
 }

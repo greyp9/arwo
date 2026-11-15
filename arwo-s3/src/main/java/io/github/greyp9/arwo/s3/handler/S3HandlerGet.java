@@ -22,7 +22,6 @@ import io.github.greyp9.arwo.core.http.HttpResponseU;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
 import io.github.greyp9.arwo.core.io.StreamU;
 import io.github.greyp9.arwo.core.menu2.core.MenuSession;
-import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
 import io.github.greyp9.arwo.core.resource.PathU;
 import io.github.greyp9.arwo.core.resource.Pather;
@@ -195,17 +194,12 @@ public class S3HandlerGet {
         return toHttpResponse(html, appTitle);
     }
 
-    private void addMenus(final Element header) {
-        final MenuItem menu = new MenuSession().toMenu(MENU_KEY).applyFrom(userState.getMenuSystemState());
-        new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
-                .addTo(header, true, "m", menu);
-    }
-
     private HttpResponse toHttpResponse(final Document html, final AppTitle appTitle) throws IOException {
         final Element header = new XPather(html, null).getElement(Html.XPath.HEADER);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
-        addMenus(header);
+
         return new AppHtmlView(httpRequest, userState, appTitle)
+                .withMenu(header, new MenuSession().toMenu(MENU_KEY), true, MenuHtml.HOTKEY_M)
                 .title(header)
                 .alerts(header)
                 .actionLocale(header)
@@ -215,5 +209,4 @@ public class S3HandlerGet {
     }
 
     private static final String MENU_KEY = "/menu2/s3";
-    private static final String STYLE_HOME = "background-color: brown; color: white;";
 }
