@@ -13,6 +13,8 @@ import io.github.greyp9.arwo.core.html.upload.FileUpload;
 import io.github.greyp9.arwo.core.http.Http;
 import io.github.greyp9.arwo.core.http.HttpResponse;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
+import io.github.greyp9.arwo.core.menu2.model.MenuItem;
+import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
 import io.github.greyp9.arwo.core.text.filter.TextFilters;
 import io.github.greyp9.arwo.core.util.PropertiesU;
 import io.github.greyp9.arwo.core.value.NTV;
@@ -65,6 +67,15 @@ public class AppHtmlView {
             new FileUpload(httpRequest.getServletPath(), userState.getBundle())
                     .addContentTo((Element) divMenuFile.getParentNode(), isFileUpload);
         }
+        return this;
+    }
+
+    public final AppHtmlView withMenu(final Element header,
+                                      final MenuItem menu,
+                                      final boolean home,
+                                      final String hotkey) {
+        new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME)
+                .addTo(header, home, hotkey, menu.applyFrom(userState.getMenuSystemState()));
         return this;
     }
 

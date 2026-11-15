@@ -143,4 +143,6 @@ public final class MenuHtml {
         final Pather pather0 = new Pather(pathInfo);
         return Http.Token.SLASH + contextUpdate + pather0.getRight();
     }
+
+    public static final String HOTKEY_M = "m";
 }

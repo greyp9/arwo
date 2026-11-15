@@ -2,7 +2,6 @@ package io.github.greyp9.arwo.app.cron.view;
 
 import io.github.greyp9.arwo.app.core.state.AppUserState;
 import io.github.greyp9.arwo.core.app.App;
-import io.github.greyp9.arwo.core.app.AppRequest;
 import io.github.greyp9.arwo.core.bundle.Bundle;
 import io.github.greyp9.arwo.core.cron.exec.CronTabExecutor;
 import io.github.greyp9.arwo.core.cron.job.CronJob;
@@ -10,6 +9,7 @@ import io.github.greyp9.arwo.core.cron.service.CronService;
 import io.github.greyp9.arwo.core.cron.tab.CronTab;
 import io.github.greyp9.arwo.core.date.DurationU;
 import io.github.greyp9.arwo.core.glyph.UTF16;
+import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
 import io.github.greyp9.arwo.core.locus.Locus;
 import io.github.greyp9.arwo.core.submit.SubmitToken;
 import io.github.greyp9.arwo.core.table.cell.Duration;
@@ -35,12 +35,14 @@ import java.util.Date;
 @SuppressWarnings("PMD.ExcessiveImports")
 public class CronActiveView {
     private final CronService cronService;
-    private final AppRequest request;
+    private final ServletHttpRequest httpRequest;
     private final AppUserState userState;
 
-    public CronActiveView(final CronService cronService, final AppRequest request, final AppUserState userState) {
+    public CronActiveView(final CronService cronService,
+                          final ServletHttpRequest httpRequest,
+                          final AppUserState userState) {
         this.cronService = cronService;
-        this.request = request;
+        this.httpRequest = httpRequest;
         this.userState = userState;
     }
 
@@ -48,14 +50,14 @@ public class CronActiveView {
         final RowSetMetaData metaData = createMetaData();
         final RowSet rowSet = createRowSetComposite(metaData, userState.getPrincipal());
         if ((displayOnEmpty) || (rowSet.getRows() > 0)) {
-            final Bundle bundle = request.getBundle();
-            final Locus locus = request.getLocus();
+            final Bundle bundle = userState.getBundle();
+            final Locus locus = userState.getLocus();
             final ViewState viewState = userState.getViewStates().getViewState(metaData, bundle, locus);
             final Table table = new Table(rowSet, viewState.getSorts(), viewState.getFilters(), null, null);
             TableU.addFooterStandard(table, bundle);
             final XedActionFilter filter = new XedActionFilter(userState.getXedFactory(), userState.getLocale());
             final TableContext tableContext = new TableContext(
-                    viewState, filter, request.getSubmitID(), App.CSS.TABLE, bundle, locus);
+                    viewState, filter, userState.getSubmitID(), App.CSS.TABLE, bundle, locus);
             final TableView tableView = new TableView(table, tableContext);
             tableView.addContentTo(html);
         }
@@ -98,7 +100,7 @@ public class CronActiveView {
     }
 
     private void addRow(final RowSet rowSet, final CronTab cronTab, final CronJob cronJob) throws IOException {
-        final Date dateRequest = request.getHttpRequest().getDate();
+        final Date dateRequest = httpRequest.getDate();
         final Date dateNext = cronJob.getDateNext(dateRequest, cronTab.getTZ(), DurationU.Const.ONE_DAY);
         final String until = ((dateNext == null) ? null : DurationU.duration(dateRequest, dateNext));
         final boolean due = ((until != null) && (!DurationU.Const.ONE_DAY.equals(until)));
@@ -111,7 +113,7 @@ public class CronActiveView {
         insertRow.setNextColumn(cronJob.getLine());
         insertRow.setNextColumn(due ? dateNext : null);
         insertRow.setNextColumn(due ? new Duration(DurationU.toMillis(until)) : null);
-        insertRow.setNextColumn(new TableViewButton(UTF16.PLAY, request.getSubmitID(), tokenNow.toString()));
+        insertRow.setNextColumn(new TableViewButton(UTF16.PLAY, userState.getSubmitID(), tokenNow.toString()));
         rowSet.add(insertRow.getRow());
     }
 }

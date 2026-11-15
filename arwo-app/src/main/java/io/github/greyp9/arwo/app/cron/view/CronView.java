@@ -2,8 +2,8 @@ package io.github.greyp9.arwo.app.cron.view;
 
 import io.github.greyp9.arwo.app.core.state.AppUserState;
 import io.github.greyp9.arwo.app.core.view.fixup.AppHtmlView;
-import io.github.greyp9.arwo.core.app.AppRequest;
 import io.github.greyp9.arwo.core.app.AppTitle;
+import io.github.greyp9.arwo.core.cron.service.CronService;
 import io.github.greyp9.arwo.core.html.Html;
 import io.github.greyp9.arwo.core.http.HttpResponse;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
@@ -19,12 +19,10 @@ import org.w3c.dom.Element;
 import java.io.IOException;
 
 public class CronView {
-    private final AppRequest request;
     private final ServletHttpRequest httpRequest;
     private final AppUserState userState;
 
     public CronView(final ServletHttpRequest httpRequest, final AppUserState userState) {
-        this.request = userState.getAppRequest(httpRequest);
         this.httpRequest = httpRequest;
         this.userState = userState;
     }
@@ -36,7 +34,7 @@ public class CronView {
         final Element content = new XPather(html, null).getElement(Html.XPath.CONTENT);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
         // context-specific content
-        final AppTitle title = AppTitle.Factory.getHostLabel(httpRequest, request.getBundle());
+        final AppTitle title = AppTitle.Factory.getHostLabel(httpRequest, userState.getBundle());
         addMenus(header);
         addContentTo(content);
         return new AppHtmlView(httpRequest, userState, title)
@@ -58,8 +56,9 @@ public class CronView {
     private static final String STYLE_HOME = "background-color: brown; color: white;";
 
     private void addContentTo(final Element html) throws IOException {
-        new CronTabView(userState.getCronService(), request, userState).addContent(html);
-        new CronActiveView(userState.getCronService(), request, userState).addContent(html, true);
-        new CronInvocationView(request, userState).addContent(html);
+        final CronService cronService = userState.getCronService();
+        new CronTabView(cronService, httpRequest, userState).addContent(html);
+        new CronActiveView(cronService, httpRequest, userState).addContent(html, true);
+        new CronInvocationView(userState).addContent(html);
     }
 }

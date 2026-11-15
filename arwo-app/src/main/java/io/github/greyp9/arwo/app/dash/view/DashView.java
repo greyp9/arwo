@@ -7,7 +7,6 @@ import io.github.greyp9.arwo.app.core.view.props.AppPropertiesView;
 import io.github.greyp9.arwo.app.cron.view.CronActiveView;
 import io.github.greyp9.arwo.app.xed.view.XedUnsavedView;
 import io.github.greyp9.arwo.core.app.App;
-import io.github.greyp9.arwo.core.app.AppRequest;
 import io.github.greyp9.arwo.core.app.AppTitle;
 import io.github.greyp9.arwo.core.bundle.Bundle;
 import io.github.greyp9.arwo.core.date.DateX;
@@ -38,12 +37,10 @@ import java.util.Collection;
 
 @SuppressWarnings("PMD.ExcessiveImports")
 public class DashView {
-    private final AppRequest request;
     private final ServletHttpRequest httpRequest;
     private final AppUserState userState;
 
     public DashView(final ServletHttpRequest httpRequest, final AppUserState userState) {
-        this.request = userState.getAppRequest(httpRequest);
         this.httpRequest = httpRequest;
         this.userState = userState;
     }
@@ -55,10 +52,11 @@ public class DashView {
         final Element content = new XPather(html, null).getElement(Html.XPath.CONTENT);
         final Element footer = new XPather(html, null).getElement(Html.XPath.FOOTER);
         // context-specific content
-        final AppTitle title = AppTitle.Factory.getHostLabel(httpRequest, request.getBundle());
-        addMenus(header);
+        final AppTitle title = AppTitle.Factory.getHostLabel(httpRequest, userState.getBundle());
         addContentTo(content);
         return new AppHtmlView(httpRequest, userState, title)
+                .withMenu(header, new MenuSession().toMenu(MENU1_KEY), true, MenuHtml.HOTKEY_M)
+                .withMenu(header, menu2(), false, MenuHtml.HOTKEY_M)
                 .title(header)
                 .actionRefresh(header)
                 .actionTextExpression(header)
@@ -68,21 +66,14 @@ public class DashView {
                 .toHttpResponse(html);
     }
 
-    private void addMenus(final Element header) {
-        final MenuItem menu1 = new MenuSession().toMenu(MENU1_KEY).applyFrom(userState.getMenuSystemState());
-        // spike
-        final MenuItem menu2 = new MenuItem(UTF16.MENU, App.Target.USER_STATE, App.Action.MENU2, MENU2_KEY, null,
+    private MenuItem menu2() {
+        return new MenuItem(UTF16.MENU, App.Target.USER_STATE, App.Action.MENU2, MENU2_KEY, null,
                 new MenuItem("sub", null, App.Action.HREF_ABS, PathU.toDir(httpRequest.getBaseURI(), "sub")),
-                new MenuItem(App.Action.CLEAR, App.Target.USER_STATE, App.Action.CLEAR))
-                .applyFrom(userState.getMenuSystemState());
-        final MenuHtml menuHtml = new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), STYLE_HOME);
-        menuHtml.addTo(header, true, "m", menu1);
-        menuHtml.addTo(header, false, "m", menu2);
+                new MenuItem(App.Action.CLEAR, App.Target.USER_STATE, App.Action.CLEAR));
     }
 
     private static final String MENU1_KEY = "/menu2/dash/1";
     private static final String MENU2_KEY = "/menu2/dash/2";
-    private static final String STYLE_HOME = "background-color: brown; color: white;";
 
     private void addContentTo(final Element html) throws IOException {
         addPropertiesView(html);
@@ -95,7 +86,7 @@ public class DashView {
                 new ClasspathView(httpRequest, userState, binding.getName(), classLoader).addContent(html);
             }
         }
-        new CronActiveView(userState.getCronService(), request, userState).addContent(html, false);
+        new CronActiveView(userState.getCronService(), httpRequest, userState).addContent(html, false);
         new AppConnectionView(httpRequest, userState, userState.getKube().getCache()).addContentTo(html, false);
         new AppConnectionView(httpRequest, userState, userState.getS3().getCache()).addContentTo(html, false);
         new AppConnectionView(httpRequest, userState, userState.getSSH().getCache()).addContentTo(html, false);
@@ -116,7 +107,7 @@ public class DashView {
         final String durationU = DurationU.duration(userState.getDateSessionStart(), httpRequest.getDate());
         final String touchU = dateX.toString(userState.getInterval().getDateTouch());
         final String idleU = DurationU.duration(userState.getInterval().getDateTouch(), httpRequest.getDate());
-        final Bundle bundle = request.getBundle();
+        final Bundle bundle = userState.getBundle();
         final NameTypeValues properties = new NameTypeValues();
         properties.add(bundle.getString("DashView.runtime.name"), RuntimeU.getName());
         properties.add(bundle.getString("DashView.webapp.start"), startA);
