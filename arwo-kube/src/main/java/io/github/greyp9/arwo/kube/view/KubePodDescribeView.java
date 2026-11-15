@@ -11,6 +11,7 @@ import io.github.greyp9.arwo.core.http.HttpResponse;
 import io.github.greyp9.arwo.core.http.servlet.ServletHttpRequest;
 import io.github.greyp9.arwo.core.menu2.model.MenuItem;
 import io.github.greyp9.arwo.core.menu2.view.MenuHtml;
+import io.github.greyp9.arwo.core.resource.PathU;
 import io.github.greyp9.arwo.core.value.Value;
 import io.github.greyp9.arwo.core.xpath.XPather;
 import io.github.greyp9.arwo.kube.connection.KubeConnectionResource;
@@ -39,9 +40,9 @@ public final class KubePodDescribeView extends KubeView {
 
     @Override
     protected HttpResponse addContentTo(final Element html) throws IOException {
-        final Element header = new XPather(html.getOwnerDocument(), null).getElement(Html.XPath.HEADER);
         final Element content = new XPather(html.getOwnerDocument(), null).getElement(Html.XPath.CONTENT);
-        addMenuContext(header);  // navigation within json representation of describe data
+        new AppHtmlView(getHttpRequest(), getUserState(), null)
+                .withMenuNoBundle(content, getMenuNav(getContextJsonElement()), false, MenuHtml.HOTKEY_V);
         final ResourceCache cache = getUserState().getCacheBlob();
         final String cacheKey = String.join(Http.Token.SLASH, namespace, podName);
         final Object cachedValue = cache.getObject(cacheKey, this::getJsonElement);
@@ -50,29 +51,22 @@ public final class KubePodDescribeView extends KubeView {
                 : JsonNav.toHttpResponse(jsonElement, Value.split(Http.Token.SLASH, path), content);
     }
 
-    private void addMenuContext(final Element html) throws IOException {
-        final ServletHttpRequest httpRequest = getHttpRequest();
-        final AppUserState userState = getUserState();
-        final ResourceCache cache = userState.getCacheBlob();
+    private JsonElement getContextJsonElement() {
+        final ResourceCache cache = getUserState().getCacheBlob();
         final String cacheKey = String.join(Http.Token.SLASH, namespace, podName);
-        final String base = String.format("%s/%s/pods/%s/%s/describe/",
-                httpRequest.getBaseURI(), getResource().getName(), namespace, podName);
         final Object cachedValue = cache.getObject(cacheKey, this::getJsonElement);
-        final JsonElement jsonElement = Value.asOptional(cachedValue, JsonElement.class).orElse(null);
-        if (jsonElement != null) {
-            final KubeDocMenuFactory kubeDocMenuFactory = new KubeDocMenuFactory(base, jsonElement);
-            final MenuItem menuItem = kubeDocMenuFactory.create().applyFrom(userState.getMenuSystemState());
-            new MenuHtml(httpRequest, userState.getBundle(), userState.getSubmitID(), AppHtmlView.STYLE_HOME)
-                    .addTo(html, false, "v", menuItem);
-/*
-            final MenuSystem menuSystemD = new MenuSystem(
-                    getUserState().getSubmitID(), new KubeDocMenuFactory(base, jsonElement));
-            menuSystemD.get(getHttpRequest().getServletPath(), "kube");  // init (since it is dynamic)
-            menuSystemD.applyState(getUserState().getMenuSystemState());
-            final MenuView menuView = new MenuView(null, getHttpRequest(), menuSystemD);  // render
-            menuView.addContentTo(html, "kube", false);
-*/
-        }
+        return Value.asOptional(cachedValue, JsonElement.class).orElse(null);
+    }
+
+    private MenuItem getMenuNav(final JsonElement jsonElement) {
+        return (jsonElement == null) ? null : getMenuNavNN(jsonElement);
+    }
+
+    private MenuItem getMenuNavNN(final JsonElement jsonElement) {
+        final String base = PathU.toDir(getHttpRequest().getBaseURI(),
+                getResource().getName(), "pods", namespace, podName, "describe");
+        final KubeDocMenuFactory kubeDocMenuFactory = new KubeDocMenuFactory(base, jsonElement);
+        return kubeDocMenuFactory.create();
     }
 
     private JsonElement getJsonElement() {
