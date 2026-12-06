@@ -19,7 +19,7 @@ import io.github.greyp9.arwo.core.value.Value;
 import io.github.greyp9.arwo.core.vm.exec.ThreadPoolU;
 import io.github.greyp9.arwo.core.vm.mutex.MutexU;
 import io.github.greyp9.arwo.core.vm.process.ProcessU;
-import io.github.greyp9.arwo.core.vm.thread.ThreadU;
+import io.github.greyp9.arwo.core.vm.process2.ProcessAdapter;
 
 import java.io.File;
 import java.io.IOException;
@@ -149,11 +149,7 @@ public class ScriptRunnable implements Runnable {
             executorStream.execute(stream);
         }
         // monitor process
-        Integer exitValue = null;
-        while (exitValue == null) {
-            ThreadU.sleepMillis(pollInterval);
-            exitValue = ProcessU.isProcessFinished(process);
-        }
+        final Integer exitValue = ProcessAdapter.awaitExitValue(process, pollInterval);
         // allow process complete
         runnableStdin.stop();
         for (final InputStreamRunnable stream : streams) {

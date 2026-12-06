@@ -12,10 +12,10 @@ import io.github.greyp9.arwo.core.resource.Pather;
 import io.github.greyp9.arwo.core.submit.SubmitToken;
 import io.github.greyp9.arwo.core.task.core.Task;
 import io.github.greyp9.arwo.core.task.service.TaskService;
-import io.github.greyp9.arwo.core.task.type.process.ProcessSignal;
 import io.github.greyp9.arwo.core.task.type.process.ProcessTask;
 import io.github.greyp9.arwo.core.value.NameTypeValues;
 import io.github.greyp9.arwo.core.value.Value;
+import io.github.greyp9.arwo.core.vm.process2.ProcessAdapter;
 import io.github.greyp9.arwo.core.xed.action.XedActionStdin;
 
 import java.io.IOException;
@@ -63,7 +63,7 @@ public class TaskHandlerPost extends AppHandlerPost implements TaskHandler {
             final String stdin = new XedActionStdin(getUserState().getXedFactory()).getStdin(httpArguments);
             processTask.getStdin().addString(stdin + "\n");
         } else if (App.Action.SIGNAL.equals(action)) {
-            new ProcessSignal(processTask.getPid()).sigint();
+            ProcessAdapter.sigint(processTask.getPid());
         } else {
             alerts.add(new Alert(Alert.Severity.WARN, token.toString()));
         }

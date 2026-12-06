@@ -7,7 +7,7 @@ import io.github.greyp9.arwo.core.lang.ShellU;
 import io.github.greyp9.arwo.core.lang.SystemU;
 import io.github.greyp9.arwo.core.vm.exec.ThreadPoolU;
 import io.github.greyp9.arwo.core.vm.process.ProcessU;
-import io.github.greyp9.arwo.core.vm.thread.ThreadU;
+import io.github.greyp9.arwo.core.vm.process2.ProcessAdapter;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -120,11 +120,7 @@ public final class CommandTask implements Runnable {
             futures.add(executor.submit(stream));
         }
         // monitor process
-        Integer exitValueProcess = null;
-        while (exitValueProcess == null) {
-            ThreadU.sleepMillis(pollInterval);
-            exitValueProcess = ProcessU.isProcessFinished(process);
-        }
+        final Integer exitValueProcess = ProcessAdapter.awaitExitValue(process, pollInterval);
         // allow stream writes to complete
         runnableStdin.stop();
         runnableStdout.stop();
