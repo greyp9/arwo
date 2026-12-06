@@ -4,30 +4,32 @@ import io.github.greyp9.arwo.core.date.DurationU;
 import io.github.greyp9.arwo.core.io.StreamU;
 import io.github.greyp9.arwo.core.io.buffer.ByteBuffer;
 import io.github.greyp9.arwo.core.lang.ShellU;
+import io.github.greyp9.arwo.core.task.core.TaskAction;
 import io.github.greyp9.arwo.core.vm.env.EnvironmentU;
 import io.github.greyp9.arwo.core.vm.mutex.MapU;
 import io.github.greyp9.arwo.core.vm.process.ProcessU;
+import io.github.greyp9.arwo.core.vm.process2.ProcessAdapter;
 import io.github.greyp9.arwo.core.vm.thread.ThreadU;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.logging.Logger;
 
 public class ProcessRunnable implements Runnable {
     private final Logger logger = Logger.getLogger(getClass().getName());
 
     private final ProcessTask task;
-    private final File folderPersist;
+    private final List<TaskAction> postActions;
 
-    public ProcessRunnable(final ProcessTask task, final File folderPersist) {
+    public ProcessRunnable(final ProcessTask task, final List<TaskAction> postActions) {
         this.task = task;
-        this.folderPersist = folderPersist;
+        this.postActions = postActions;
     }
 
     @Override
@@ -49,7 +51,7 @@ public class ProcessRunnable implements Runnable {
             Integer exitValue = null;
             while (exitValue == null) {
                 ThreadU.sleepMillis(DurationU.Const.TEN_MILLIS);
-                exitValue = ProcessU.isProcessFinished(process);
+                exitValue = ProcessAdapter.isFinished(process);
                 byteBufferStdout.addBytes(StreamU.read(stdout, stdout.available()));
                 byteBufferStderr.addBytes(StreamU.read(stderr, stderr.available()));
                 StreamU.writeFlush(stdin, byteBufferStdin.getBytes(true));
@@ -62,7 +64,9 @@ public class ProcessRunnable implements Runnable {
             logger.throwing(getClass().getName(), "run()", e);
             throw new RuntimeException(e);
         } finally {
-            new ProcessPersister(task).persist(folderPersist);
+            for (TaskAction postAction : postActions) {
+                postAction.doAction();
+            }
         }
     }
 }

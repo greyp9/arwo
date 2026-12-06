@@ -2,6 +2,7 @@ package io.github.greyp9.arwo.core.task.type.process;
 
 import io.github.greyp9.arwo.core.io.buffer.ByteBuffer;
 import io.github.greyp9.arwo.core.task.core.Task;
+import io.github.greyp9.arwo.core.task.core.TaskAction;
 import io.github.greyp9.arwo.core.task.service.Environment;
 
 import java.io.File;
@@ -98,8 +99,8 @@ public class ProcessTask extends Task {
     }
 
     @Override
-    public final Runnable createRunnable(final File folderPersist) {
-        return new ProcessRunnable(this, folderPersist);
+    public final Runnable createRunnable(final List<TaskAction> postActions) {
+        return new ProcessRunnable(this, postActions);
     }
 
     public static class Const {

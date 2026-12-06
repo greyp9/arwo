@@ -2,8 +2,14 @@ package io.github.greyp9.arwo.core.task.service;
 
 import io.github.greyp9.arwo.core.file.FileU;
 import io.github.greyp9.arwo.core.lang.SystemU;
+import io.github.greyp9.arwo.core.naming.AppNaming;
+import io.github.greyp9.arwo.core.notify.service.NotificationService;
 import io.github.greyp9.arwo.core.task.config.TaskServiceConfig;
 import io.github.greyp9.arwo.core.task.core.Task;
+import io.github.greyp9.arwo.core.task.core.TaskAction;
+import io.github.greyp9.arwo.core.task.type.process.ProcessNotify;
+import io.github.greyp9.arwo.core.task.type.process.ProcessPersister;
+import io.github.greyp9.arwo.core.task.type.process.ProcessTask;
 import io.github.greyp9.arwo.core.value.Value;
 import io.github.greyp9.arwo.core.vm.exec.ExecutorServiceFactory;
 
@@ -86,12 +92,24 @@ public final class TaskService {
 
     public Task submit(final Task task) {
         tasks.add(task);
-        final Runnable runnable = task.createRunnable(folderPersist);
+        final Runnable runnable = task.createRunnable(getPostActions(task));
         runnables.add(runnable);
         final Future<?> future = executorService.submit(runnable);
         futures.add(future);
         task.setFuture(future);
         return task;
+    }
+
+    private List<TaskAction> getPostActions(final Task task) {
+        final List<TaskAction> postActions = new ArrayList<>();
+        if (task instanceof ProcessTask) {
+            final ProcessTask processTask = (ProcessTask) task;
+            postActions.add(new ProcessPersister(processTask, folderPersist));
+            final NotificationService notificationService = Value.as(
+                    AppNaming.lookup(NotificationService.class.getName(), "Notifier1"), NotificationService.class);
+            postActions.add(new ProcessNotify(processTask, notificationService));
+        }
+        return postActions;
     }
 
     // ref `io.github.greyp9.arwo.core.exec.AppExecutorService`

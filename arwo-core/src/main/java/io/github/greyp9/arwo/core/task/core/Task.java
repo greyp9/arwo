@@ -1,7 +1,7 @@
 package io.github.greyp9.arwo.core.task.core;
 
-import java.io.File;
 import java.util.Date;
+import java.util.List;
 import java.util.concurrent.Future;
 
 public abstract class Task {
@@ -63,7 +63,7 @@ public abstract class Task {
         this.future = future;
     }
 
-    public abstract Runnable createRunnable(File folderPersist);
+    public abstract Runnable createRunnable(List<TaskAction> postActions);
 
     public static class Const {
         public static final String FIELD_NAME = "name";

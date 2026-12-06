@@ -5,6 +5,7 @@ import io.github.greyp9.arwo.core.html.Html;
 import io.github.greyp9.arwo.core.io.StreamU;
 import io.github.greyp9.arwo.core.io.buffer.ByteBuffer;
 import io.github.greyp9.arwo.core.task.core.Task;
+import io.github.greyp9.arwo.core.task.core.TaskAction;
 import io.github.greyp9.arwo.core.task.service.TaskServiceStore;
 import io.github.greyp9.arwo.core.value.NTV;
 import io.github.greyp9.arwo.core.value.Value;
@@ -18,24 +19,27 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.logging.Logger;
 
-public class ProcessPersister {
+public class ProcessPersister implements TaskAction {
     private final Logger logger = Logger.getLogger(getClass().getName());
 
     private final ProcessTask task;
+    private final File folder;
 
-    public ProcessPersister(final ProcessTask task) {
+    public ProcessPersister(final ProcessTask task, final File folder) {
         this.task = task;
+        this.folder = folder;
     }
 
-    public final void persist(final File folder) {
+    @Override
+    public final void doAction() {
         if (folder != null) {
-            persistTask(folder);
-            persistStream(folder, task.getStderr(), ProcessTask.Const.STREAM_STDERR);
-            persistStream(folder, task.getStdout(), ProcessTask.Const.STREAM_STDOUT);
+            persistTask();
+            persistStream(task.getStderr(), ProcessTask.Const.STREAM_STDERR);
+            persistStream(task.getStdout(), ProcessTask.Const.STREAM_STDOUT);
         }
     }
 
-    private void persistTask(final File folder) {
+    private void persistTask() {
         try {
             final Document document = DocumentU.createDocument(PROCESS, PROCESS_NS);
             final Element documentElement = document.getDocumentElement();
@@ -55,7 +59,7 @@ public class ProcessPersister {
         }
     }
 
-    private void persistStream(final File folder, final ByteBuffer byteBuffer, final String stream) {
+    private void persistStream(final ByteBuffer byteBuffer, final String stream) {
         try {
             final File file = TaskServiceStore.toStreamFile(folder, task.getDateSubmit(), stream);
             StreamU.writeMkdirs(file, byteBuffer.getBytes());

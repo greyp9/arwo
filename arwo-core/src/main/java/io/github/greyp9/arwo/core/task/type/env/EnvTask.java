@@ -1,9 +1,10 @@
 package io.github.greyp9.arwo.core.task.type.env;
 
 import io.github.greyp9.arwo.core.task.core.Task;
+import io.github.greyp9.arwo.core.task.core.TaskAction;
 
-import java.io.File;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 public class EnvTask extends Task {
@@ -31,7 +32,7 @@ public class EnvTask extends Task {
     }
 
     @Override
-    public final Runnable createRunnable(final File ignored) {
+    public final Runnable createRunnable(final List<TaskAction> ignored) {
         return new EnvRunnable(this);
     }
 }

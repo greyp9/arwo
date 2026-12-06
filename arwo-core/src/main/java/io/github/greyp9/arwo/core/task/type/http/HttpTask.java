@@ -2,8 +2,8 @@ package io.github.greyp9.arwo.core.task.type.http;
 
 import io.github.greyp9.arwo.core.file.meta.MetaFile;
 import io.github.greyp9.arwo.core.task.core.Task;
+import io.github.greyp9.arwo.core.task.core.TaskAction;
 
-import java.io.File;
 import java.util.Date;
 import java.util.List;
 
@@ -54,7 +54,7 @@ public class HttpTask extends Task {
     }
 
     @Override
-    public final Runnable createRunnable(final File ignored) {
+    public final Runnable createRunnable(final List<TaskAction> ignored) {
         return new HttpRunnable(this);
     }
 }
