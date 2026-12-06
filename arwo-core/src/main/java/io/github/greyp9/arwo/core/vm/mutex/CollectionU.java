@@ -49,6 +49,12 @@ public final class CollectionU {
         return collectionTo;
     }
 
+    public static <T> boolean isEmpty(final Collection<T> collection) {
+        synchronized (collection) {
+            return collection.isEmpty();
+        }
+    }
+
     public static <T> int size(final Collection<T> collection) {
         synchronized (collection) {
             return collection.size();
