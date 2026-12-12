@@ -28,7 +28,7 @@ public class TaskServiceTest {
 
     @Test
     void testVanilla() throws IOException, ExecutionException, InterruptedException {
-        final TaskServiceConfig config = new TaskServiceConfig("service", 1, null, null);
+        final TaskServiceConfig config = new TaskServiceConfig("service", 1, null, null, null);
         logger.info(config.getName());
         final TaskService taskService = new TaskService(config);
 
@@ -79,7 +79,7 @@ public class TaskServiceTest {
         final String envKey = "A";
         final String key = "FOO";
         final String value = XsdDateU.toXSDZMillis(date);
-        final TaskServiceConfig config = new TaskServiceConfig("service", 1, null, null);
+        final TaskServiceConfig config = new TaskServiceConfig("service", 1, null, null, null);
         config.addEnvironment(new EnvironmentConfig(envKey, Collections.singletonMap(key, value)));
         final TaskService taskService = new TaskService(config);
         final Environment environment = new Environment(taskService.getEnv(envKey));
@@ -94,7 +94,7 @@ public class TaskServiceTest {
     @Test
     void testShell() throws ExecutionException, InterruptedException, IOException {
         final String[] commandArray = { "ls" };
-        final TaskServiceConfig config = new TaskServiceConfig("service", 1, null, null);
+        final TaskServiceConfig config = new TaskServiceConfig("service", 1, null, null, null);
         final TaskService taskService = new TaskService(config);
         final Task task = taskService.submit(
                 new ProcessTask("task", new Date(), Arrays.asList(commandArray), true, null, null));
@@ -108,7 +108,7 @@ public class TaskServiceTest {
 
     @Test
     void testPWD() throws ExecutionException, InterruptedException, IOException {
-        final TaskServiceConfig config = new TaskServiceConfig("service", 1, null, null);
+        final TaskServiceConfig config = new TaskServiceConfig("service", 1, null, null, null);
         final TaskService taskService = new TaskService(config);
         final Task task = taskService.submit(
                 new ProcessTask("task", new Date(), Collections.singletonList("pwd"), true, null, null));
@@ -123,7 +123,7 @@ public class TaskServiceTest {
     void testAdditionalStdin() throws ExecutionException, InterruptedException, IOException {
         final Date date = new Date();
         final String value = XsdDateU.toXSDZMillis(date);
-        final TaskServiceConfig config = new TaskServiceConfig("service", 1, null, null);
+        final TaskServiceConfig config = new TaskServiceConfig("service", 1, null, null, null);
         final TaskService taskService = new TaskService(config);
         final Task task = taskService.submit(
                 new ProcessTask("task", date, "read MY_STRING && echo $MY_STRING", true, null, null));

@@ -36,6 +36,7 @@ public final class TaskService {
     private final Map<String, Map<String, String>> environments;
     private final String resource;
     private final File folderPersist;
+    private final NotificationService notificationService;
 
     public String getName() {
         return name;
@@ -84,6 +85,8 @@ public final class TaskService {
         this.environments = new HashMap<>();
         this.folderPersist = Value.isEmpty(config.getPersist()) ? null
                 : FileU.ensureFolder(new File(SystemU.resolveSystemProperties(config.getPersist())));
+        this.notificationService = config.getNotification() == null ? null : Value.as(AppNaming.lookup(
+                NotificationService.class.getName(), config.getNotification()), NotificationService.class);
         config.getEnvironments().forEach(
                 (k, v) -> environments.put(k, v.getEnvironment()));
         new TaskServiceStore(this).load();
@@ -105,9 +108,9 @@ public final class TaskService {
         if (task instanceof ProcessTask) {
             final ProcessTask processTask = (ProcessTask) task;
             postActions.add(new ProcessPersister(processTask, folderPersist));
-            final NotificationService notificationService = Value.as(
-                    AppNaming.lookup(NotificationService.class.getName(), "Notifier1"), NotificationService.class);
-            postActions.add(new ProcessNotify(processTask, notificationService));
+            if (notificationService != null) {
+                postActions.add(new ProcessNotify(processTask, notificationService));
+            }
         }
         return postActions;
     }
