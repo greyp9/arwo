@@ -3,6 +3,11 @@ package io.github.greyp9.arwo.core.date;
 import io.github.greyp9.arwo.core.lang.NumberU;
 import io.github.greyp9.arwo.core.value.Value;
 
+import java.time.DayOfWeek;
+import java.time.Period;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.TimeZone;
@@ -35,6 +40,34 @@ public final class DurationU {
         return ((duration == null) ? null : (finish.getTime() - start.getTime()));
     }
 
+    public static Date startOfInterval(final Date date, final TimeZone tz, final String duration) {
+        final ZonedDateTime dateTime = date.toInstant().atZone(tz.toZoneId());
+        final long durationMillis = toMillisP(duration);
+        final Period period = (durationMillis >= Const.ONE_DAY_MILLIS) ? Period.parse(duration) : Period.of(0, 0, 0);
+        final Date dateStartOfInterval;
+
+        final int years = period.getYears();
+        final int months = period.getMonths();
+        final int days = period.getDays();
+        if (years > 0) {
+            final int year = Math.floorDiv(dateTime.getYear(), years) * years;
+            final ZonedDateTime dt = dateTime.withYear(year).withDayOfYear(1).truncatedTo(ChronoUnit.DAYS);
+            dateStartOfInterval = Date.from(dt.toInstant());
+        } else if (months > 0) {
+            final int month = Math.floorDiv(dateTime.getMonthValue() - 1, months) * months + 1;
+            final ZonedDateTime dt = dateTime.withMonth(month).withDayOfMonth(1).truncatedTo(ChronoUnit.DAYS);
+            dateStartOfInterval = Date.from(dt.toInstant());
+        } else if ((days > 0) && (days % Const.ONE_WEEK_DAYS == 0)) {
+            final ZonedDateTime dt = dateTime  // https://en.wikipedia.org/wiki/ISO_week_date
+                    .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).truncatedTo(ChronoUnit.DAYS);
+            dateStartOfInterval = Date.from(dt.toInstant());
+        } else {
+            final long offset = date.getTime() % durationMillis;
+            dateStartOfInterval = new Date(date.getTime() - offset);
+        }
+        return dateStartOfInterval;
+    }
+
     public static Date add(final Date date, final TimeZone tz, final String durationIn) {
         return add(date, tz, durationIn, 1);
     }
@@ -51,6 +84,7 @@ public final class DurationU {
         if (matcher.matches()) {
             add(calendar, matcher.group(Const.GROUP_YEAR), Calendar.YEAR, sign);
             add(calendar, matcher.group(Const.GROUP_MONTH), Calendar.MONTH, sign);
+            add(calendar, matcher.group(Const.GROUP_WEEK), Calendar.DAY_OF_MONTH, sign * Const.ONE_WEEK_DAYS);
             add(calendar, matcher.group(Const.GROUP_DAY_MONTH), Calendar.DAY_OF_MONTH, sign);
             add(calendar, matcher.group(Const.GROUP_HOUR_DAY), Calendar.HOUR_OF_DAY, sign);
             add(calendar, matcher.group(Const.GROUP_MINUTE), Calendar.MINUTE, sign);
@@ -86,7 +120,7 @@ public final class DurationU {
     public static class Const {
         @SuppressWarnings("PMD.AddEmptyString")
         private static final String PATTERN_DURATION = ""
-                + "P((\\d+)Y)?((\\d+)M)?((\\d+)D)?"  // i18n
+                + "P((\\d+)Y)?((\\d+)M)?((\\d+)W)?((\\d+)D)?"  // i18n
                 + "(T((\\d+)H)?((\\d+)M)?((\\d+)(\\.\\d{3})?S)?)?";
 
         public static final long TEN_MILLIS = 10L;
@@ -97,15 +131,17 @@ public final class DurationU {
         public static final long ONE_HOUR_MILLIS = 60L * ONE_MINUTE_MILLIS;
         public static final long ONE_DAY_MILLIS = 24L * ONE_HOUR_MILLIS;
         public static final long ONE_DAY_HOURS = 24L;
-        public static final long ONE_WEEK_DAYS = 7L;
+
+        public static final int ONE_WEEK_DAYS = 7;
 
         public static final int GROUP_YEAR = 2;
         public static final int GROUP_MONTH = 4;
-        public static final int GROUP_DAY_MONTH = 6;
-        public static final int GROUP_HOUR_DAY = 9;
-        public static final int GROUP_MINUTE = 11;
-        public static final int GROUP_SECOND = 13;
-        public static final int GROUP_MILLIS = 14;
+        public static final int GROUP_WEEK = 6;
+        public static final int GROUP_DAY_MONTH = 8;
+        public static final int GROUP_HOUR_DAY = 11;
+        public static final int GROUP_MINUTE = 13;
+        public static final int GROUP_SECOND = 15;
+        public static final int GROUP_MILLIS = 16;
 
         public static final String ONE_DAY = "P1D";  // i18n internal
         public static final String ONE_HOUR = "PT1H";  // i18n internal
